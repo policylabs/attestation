@@ -65,6 +65,17 @@ type FetchOptions struct {
 	//
 	// Must be off by default: it holds every attestation in memory twice.
 	KeepContent bool
+
+	// GitDigestEquivalence asks a repository that fetches by subject to
+	// return also the attestations that state the id of a git object the
+	// other way: a commit looked for as sha1 and stated as gitCommit, or
+	// the reverse (see EquivalentDigestAlgorithms). The subjects are given
+	// to the repository as they were asked for: it is the repository that
+	// knows how its source is best asked. One whose source matches both
+	// ways itself has nothing to do; one that reads what is there and
+	// filters it matches with DigestSetsMatch; one that asks a source for
+	// exact digests asks for the equivalent ones too.
+	GitDigestEquivalence bool
 }
 
 // StoreOptions control how attestations are stored in the storer. All repositories
