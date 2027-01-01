@@ -32,22 +32,21 @@ jobs:
           go-version-file: go.mod
           cache: false
 
-      - name: Set tag output
-        id: tag
-        run: echo "tag_name=${GITHUB_REF#refs/*/}" >> "$GITHUB_OUTPUT"
-
-      - name: Install bom
-        uses: kubernetes-sigs/release-actions/setup-bom@b5b8280a60e6e20607f77068011269b982c60971 # v0.4.5
-
+      # The SBOM of the repository at the tagged commit, in SPDX 3, wrapped
+      # in an in-toto attestation and signed into a sigstore bundle with
+      # the job's identity.
       - name: Generate SBOM
-        shell: bash
-        run: |
-          bom generate --format=json -o /tmp/${{github.event.repository.name}}-${{ steps.tag.outputs.tag_name }}.spdx.json .
+        id: sbom
+        uses: carabiner-dev/actions/sbom/source@2f56fd66c5ef961f72bca3dbacbbfbd9acc717ee # v1.3.2
+        with:
+          format: spdx3
+          sign: "true"
+          output-path: /tmp
 
       - name: Publish Release
         uses: kubernetes-sigs/release-actions/publish-release@b5b8280a60e6e20607f77068011269b982c60971 # v0.4.5
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          assets: "/tmp/${{github.event.repository.name}}-${{ steps.tag.outputs.tag_name }}.spdx.json"
+          assets: ${{ steps.sbom.outputs.files }}
           sbom: false
